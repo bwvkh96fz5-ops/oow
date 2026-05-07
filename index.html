@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>출근부</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #222222;
+      --border: #2e2e2e;
+      --accent: #e8c84a;
+      --accent2: #4ae8a0;
+      --danger: #e84a4a;
+      --pink: #ff7eb6;
+      --text: #f0ede6;
+      --text-dim: #888;
+      --text-dimmer: #555;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 64px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .header-left h1 span { color: var(--accent); }
+    .live-clock {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+    }
+    .live-time-big {
+      font-family: 'DM Mono', monospace;
+      font-size: 2.2rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+
+    .main {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 600px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card.wide { grid-column: 1 / -1; }
+
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* 멤버 선택 버튼 */
+    .member-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .member-btn {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+    .member-btn:hover { border-color: var(--accent); }
+    .member-btn.selected-yewon { border-color: var(--pink); background: rgba(255,126,182,0.08); }
+    .member-btn.selected-inwoo  { border-color: var(--accent2); background: rgba(74,232,160,0.08); }
+
+    .member-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+      transition: color 0.18s;
+    }
+    .member-btn.selected-yewon .member-name { color: var(--pink); }
+    .member-btn.selected-inwoo  .member-name { color: var(--accent2); }
+
+    .member-company {
+      font-size: 0.7rem;
+      color: var(--text-dimmer);
+      letter-spacing: 0.05em;
+      transition: color 0.18s;
+    }
+    .member-btn.selected-yewon .member-company { color: rgba(255,126,182,0.6); }
+    .member-btn.selected-inwoo  .member-company { color: rgba(74,232,160,0.6); }
+
+    .member-check {
+      position: absolute;
+      top: 7px; right: 9px;
+      font-size: 0.7rem;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .member-btn.selected-yewon .member-check,
+    .member-btn.selected-inwoo  .member-check { opacity: 1; }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]::placeholder { color: var(--text-dimmer); }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-in  { background: var(--accent); color: #0f0f0f; }
+    .btn-in:hover  { opacity: 0.85; }
+    .btn-out { background: transparent; color: var(--accent2); border: 1px solid var(--accent2); }
+    .btn-out:hover { background: rgba(74,232,160,0.08); }
+    .btn-danger {
+      background: transparent; color: var(--danger);
+      border: 1px solid var(--border);
+      font-size: 0.75rem; padding: 6px 12px;
+    }
+    .btn-danger:hover { border-color: var(--danger); }
+
+    .action-row { display: flex; gap: 10px; }
+    .action-row .btn { flex: 1; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .stat-box { background: var(--surface2); border-radius: 8px; padding: 16px; text-align: center; }
+    .stat-num { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:500; color:var(--accent); line-height:1; }
+    .stat-label { font-size:0.72rem; color:var(--text-dim); margin-top:6px; }
+
+    .status-chip {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 10px; border-radius:99px;
+      font-size:0.72rem; font-weight:500; letter-spacing:0.04em;
+    }
+    .status-in  { background:rgba(232,200,74,0.12); color:var(--accent); }
+    .status-out { background:rgba(74,232,160,0.12); color:var(--accent2); }
+    .status-dot {
+      width:6px; height:6px; border-radius:50%; background:currentColor;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    thead th {
+      font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase;
+      color:var(--text-dim); padding:0 12px 12px; text-align:left;
+      border-bottom:1px solid var(--border); font-weight:500;
+    }
+    tbody tr { border-bottom:1px solid var(--border); transition:background 0.1s; }
+    tbody tr:hover { background:var(--surface2); }
+    tbody tr:last-child { border-bottom:none; }
+    td { padding:12px; vertical-align:middle; }
+    .td-name { font-weight:500; }
+    .td-mono { font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--text-dim); }
+    .td-duration { font-family:'DM Mono',monospace; font-size:0.8rem; color:var(--accent2); }
+    .td-company { font-size:0.72rem; color:var(--text-dimmer); }
+    .td-actions { text-align:right; }
+
+    .date-nav { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+    .date-nav button {
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:6px; color:var(--text); width:32px; height:32px;
+      cursor:pointer; font-size:1rem;
+      display:flex; align-items:center; justify-content:center;
+      transition:border-color 0.15s;
+    }
+    .date-nav button:hover { border-color:var(--accent); }
+    .date-display { font-family:'DM Mono',monospace; font-size:0.85rem; color:var(--text); flex:1; text-align:center; }
+    .date-today-btn {
+      background:transparent; border:1px solid var(--border); border-radius:6px;
+      color:var(--text-dim); padding:0 10px; height:32px; cursor:pointer;
+      font-size:0.72rem; font-family:'Noto Sans KR',sans-serif;
+      transition:border-color 0.15s, color 0.15s;
+    }
+    .date-today-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    .empty { text-align:center; padding:40px 20px; color:var(--text-dimmer); font-size:0.85rem; }
+    .empty-icon { font-size:2rem; margin-bottom:8px; opacity:0.4; }
+
+    .export-row { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+    .btn-export {
+      background:transparent; border:1px solid var(--border);
+      border-radius:8px; color:var(--text-dim); padding:7px 14px;
+      font-size:0.75rem; font-family:'Noto Sans KR',sans-serif;
+      cursor:pointer; transition:all 0.15s;
+    }
+    .btn-export:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* 사랑해 모��� */
+    #loveModal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    #loveModal.show { display: flex; }
+
+    .love-box {
+      background: var(--surface);
+      border: 1px solid var(--pink);
+      border-radius: 20px;
+      padding: 48px 56px;
+      text-align: center;
+      animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .love-hearts {
+      font-size: 2.8rem;
+      margin-bottom: 16px;
+      display: block;
+      animation: heartbeat 1s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.18); }
+    }
+
+    .love-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .love-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-dim);
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+    .love-subtitle strong { color: var(--text); }
+
+    .love-close {
+      background: var(--pink);
+      color: #0f0f0f;
+      border: none;
+      border-radius: 99px;
+      padding: 10px 32px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .love-close:hover { opacity: 0.82; }
+
+    /* 떠다니는 하트 */
+    .heart-float {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.5rem;
+      animation: floatUp 1.8s ease-out forwards;
+      z-index: 1001;
+    }
+    @keyframes floatUp {
+      0%   { opacity:1; transform: translateY(0) scale(1) rotate(0deg); }
+      100% { opacity:0; transform: translateY(-220px) scale(1.6) rotate(20deg); }
+    }
+
+    #toast {
+      position:fixed; bottom:28px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:10px; padding:12px 20px;
+      font-size:0.85rem; opacity:0; pointer-events:none;
+      transition:opacity 0.25s, transform 0.25s;
+      white-space:nowrap; z-index:999;
+    }
+    #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>출<span>근</span>부</h1>
+    <div class="live-clock" id="dateLine"></div>
+  </div>
+  <div class="live-time-big" id="clockBig"></div>
+</header>
+
+<div class="main">
+
+  <!-- 출/퇴근 체크 -->
+  <div class="card">
+    <div class="card-label">출퇴근 기록</div>
+    <div class="member-grid">
+      <div class="member-btn" id="btn-yewon" onclick="selectMember('yewon')">
+        <div class="member-check">✔</div>
+        <div class="member-name">김예원</div>
+        <div class="member-company">인크로스</div>
+      </div>
+      <div class="member-btn" id="btn-inwoo" onclick="selectMember('inwoo')">
+        <div class="member-check">✔</div>
+        <div class="member-name">최인우</div>
+        <div class="member-company">케이씨텍</div>
+      </div>
+    </div>
+    <input type="text" id="noteInput" placeholder="메모 (선택)" />
+    <div class="action-row">
+      <button class="btn btn-in"  onclick="checkIn()">⏵ 출근</button>
+      <button class="btn btn-out" onclick="checkOut()">⏹ 퇴근</button>
+    </div>
+  </div>
+
+  <!-- 오늘 현황 -->
+  <div class="card">
+    <div class="card-label">오늘 현황</div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">총 출근</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statIn">0</div>
+        <div class="stat-label">근무 중</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statOut">0</div>
+        <div class="stat-label">퇴근 완료</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 테이블 -->
+  <div class="card wide">
+    <div class="date-nav">
+      <button onclick="shiftDay(-1)">‹</button>
+      <div class="date-display" id="dateDisplay"></div>
+      <button onclick="shiftDay(1)">›</button>
+      <button class="date-today-btn" onclick="goToday()">오늘</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>이름</th>
+            <th>회사</th>
+            <th>출근</th>
+            <th>퇴근</th>
+            <th>근무시간</th>
+            <th>메모</th>
+            <th>상태</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty" style="display:none">
+        <div class="empty-icon">📋</div>
+        이 날의 출근 기록이 없습니다
+      </div>
+    </div>
+    <div class="export-row">
+      <button class="btn-export" onclick="exportCSV()">CSV 내보내기</button>
+      <button class="btn btn-danger" onclick="clearDay()">초기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- 사랑해 모달 -->
+<div id="loveModal">
+  <div class="love-box">
+    <span class="love-hearts">💕</span>
+    <div class="love-title">사랑해 ♡</div>
+    <div class="love-subtitle" id="loveSubtitle"></div>
+    <button class="love-close" onclick="closeLove()">닫기</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const MEMBERS = {
+    yewon: { name: '김예원', company: '인크로스' },
+    inwoo: { name: '최인우', company: '케이씨텍' },
+  };
+
+  let selectedMember = null;
+  let viewDate = new Date();
+  let records = JSON.parse(localStorage.getItem('attendance_v2') || '{}');
+
+  function selectMember(id) {
+    selectedMember = id;
+    document.getElementById('btn-yewon').className = 'member-btn' + (id === 'yewon' ? ' selected-yewon' : '');
+    document.getElementById('btn-inwoo').className  = 'member-btn' + (id === 'inwoo'  ? ' selected-inwoo'  : '');
+  }
+
+  function dayKey(date) { return date.toISOString().split('T')[0]; }
+
+  function formatTime(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+
+  function calcDuration(inIso, outIso) {
+    if (!inIso || !outIso) return null;
+    const ms = new Date(outIso) - new Date(inIso);
+    if (ms < 0) return null;
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function save() { localStorage.setItem('attendance_v2', JSON.stringify(records)); }
+
+  function checkIn() {
+    if (!selectedMember) { toast('멤버를 먼저 선택해주세요 👆'); return; }
+    const m    = MEMBERS[selectedMember];
+    const note = document.getElementById('noteInput').value.trim();
+    const key  = dayKey(new Date());
+    if (!records[key]) records[key] = [];
+
+    const existing = records[key].find(r => r.id === selectedMember && !r.out);
+    if (existing) { toast(`${m.name}님은 이미 출근 중입니다`); return; }
+
+    records[key].push({ id: selectedMember, name: m.name, company: m.company, note, in: new Date().toISOString(), out: null });
+    save();
+    render();
+    document.getElementById('noteInput').value = '';
+    showLove(m.name, m.company, 'in');
+  }
+
+  function checkOut() {
+    if (!selectedMember) { toast('멤버를 먼저 선택해주세요 👆'); return; }
+    const m   = MEMBERS[selectedMember];
+    const key = dayKey(new Date());
+    const rec = (records[key] || []).find(r => r.id === selectedMember && !r.out);
+    if (!rec) { toast(`${m.name}님의 출근 기록이 없습니다`); return; }
+
+    rec.out = new Date().toISOString();
+    save();
+    render();
+    showLove(m.name, m.company, 'out');
+  }
+
+  function showLove(name, company, type) {
+    const sub = document.getElementById('loveSubtitle');
+    if (type === 'in') {
+      sub.innerHTML = `<strong>${name}</strong>님 오늘도 <strong>${company}</strong>에서<br>파이팅이에요! 🌟`;
+    } else {
+      sub.innerHTML = `<strong>${name}</strong>님 오늘 하루도<br>수고 많으셨어요 🌙`;
+    }
+    document.getElementById('loveModal').classList.add('show');
+    launchHearts();
+  }
+
+  function closeLove() {
+    document.getElementById('loveModal').classList.remove('show');
+  }
+
+  function launchHearts() {
+    const emojis = ['💕','💖','💗','💓','❤️','🩷','💝'];
+    for (let i = 0; i < 14; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'heart-float';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = (Math.random() * 88 + 5) + 'vw';
+        el.style.top  = (Math.random() * 35 + 55) + 'vh';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1900);
+      }, i * 110);
+    }
+  }
+
+  function deleteRecord(key, idx) {
+    if (!confirm('이 기록을 삭제할까요?')) return;
+    records[key].splice(idx, 1);
+    save(); render();
+    toast('삭제되었습니다');
+  }
+
+  function render() {
+    const key     = dayKey(viewDate);
+    const dayRecs = records[key] || [];
+
+    const todayKey  = dayKey(new Date());
+    const todayRecs = records[todayKey] || [];
+    document.getElementById('statTotal').textContent = todayRecs.length;
+    document.getElementById('statIn').textContent    = todayRecs.filter(r => !r.out).length;
+    document.getElementById('statOut').textContent   = todayRecs.filter(r =>  r.out).length;
+
+    const opts = { year:'numeric', month:'long', day:'numeric', weekday:'short' };
+    document.getElementById('dateDisplay').textContent = viewDate.toLocaleDateString('ko-KR', opts);
+
+    const tbody = document.getElementById('recordsBody');
+    const empty = document.getElementById('emptyState');
+
+    if (dayRecs.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = dayRecs.map((r, i) => {
+      const dur    = calcDuration(r.in, r.out);
+      const status = r.out
+        ? `<span class="status-chip status-out"><span class="status-dot"></span>퇴근</span>`
+        : `<span class="status-chip status-in"><span class="status-dot"></span>근무 중</span>`;
+      return `
+        <tr>
+          <td class="td-name">${r.name}</td>
+          <td class="td-company">${r.company}</td>
+          <td class="td-mono">${formatTime(r.in)}</td>
+          <td class="td-mono">${formatTime(r.out)}</td>
+          <td class="td-duration">${dur || '—'}</td>
+          <td class="td-mono" style="color:var(--text-dim)">${r.note || '—'}</td>
+          <td>${status}</td>
+          <td class="td-actions">
+            <button class="btn btn-danger" onclick="deleteRecord('${key}',${i})">삭제</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function shiftDay(delta) { viewDate.setDate(viewDate.getDate() + delta); render(); }
+  function goToday() { viewDate = new Date(); render(); }
+
+  function clearDay() {
+    const key = dayKey(viewDate);
+    if (!records[key] || records[key].length === 0) { toast('삭제할 기록이 없습니다'); return; }
+    if (!confirm('이 날의 모든 기록을 삭제할까요?')) return;
+    delete records[key]; save(); render();
+    toast('초기화 완료');
+  }
+
+  function exportCSV() {
+    const key     = dayKey(viewDate);
+    const dayRecs = records[key] || [];
+    if (!dayRecs.length) { toast('내보낼 데이터가 없습니다'); return; }
+
+    const header = '이름,회사,출근시간,퇴근시간,근무시간,메모';
+    const rows   = dayRecs.map(r => {
+      const dur = calcDuration(r.in, r.out) || '';
+      return [r.name, r.company, formatTime(r.in), formatTime(r.out), dur, r.note || ''].join(',');
+    });
+    const csv  = [header, ...rows].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = `출근부_${key}.csv`; a.click();
+    URL.revokeObjectURL(url);
+    toast('CSV 다운로드 완료');
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockBig').textContent = now.toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.getElementById('dateLine').textContent = now.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  document.getElementById('loveModal').addEventListener('click', function(e) {
+    if (e.target === this) closeLove();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
